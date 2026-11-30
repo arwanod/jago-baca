@@ -271,12 +271,13 @@ function say(text,l){
     const u=new SpeechSynthesisUtterance(text);u.lang=l==='id'?'id-ID':'en-US';u.rate=.8;u.pitch=1.1;
     const v=s.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(l));if(v)u.voice=v;
     const go=()=>{s.speak(u);s.resume();setTimeout(()=>{if(s.paused)s.resume()},120)};
-    if(s.speaking||s.pending){s.cancel();setTimeout(go,90)}else go();
+    if(s.speaking||s.pending)s.cancel();
+    go();
     return u}catch(e){return null}
 }
 /* iOS/iPadOS Safari hanya mengizinkan suara yang dipicu sentuhan (touchend/click): buka kuncinya sekali, dan tunda suara "selesai huruf" sampai jari diangkat */
 function unlock(){if(unlocked)return;unlocked=true;try{const s=window.speechSynthesis;if(!s)return;const u=new SpeechSynthesisUtterance(' ');u.volume=0;s.speak(u)}catch(e){}}
-function flush(){unlock();if(pendingSay){pendingSay=false;sayChar()}}
+function flush(){if(pendingSay){pendingSay=false;unlocked=true;sayChar()}else unlock()}
 document.addEventListener('touchend',flush,true);
 document.addEventListener('click',flush,true);
 document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')flush()},true);
